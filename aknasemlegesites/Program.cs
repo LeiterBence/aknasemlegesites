@@ -16,6 +16,7 @@
         static int utolsoLovesSor = 0;
         static List<string> talaltIranyok = new List<string>();
         static int kilottAknak = 0;
+        static string elozoLovesEredmenye = "";
         static void Main(string[] args)
         {
 
@@ -37,56 +38,60 @@
             terkep = new int[oszlopSzelesseg, sorSzelesseg];
             fv_aknakVeletlenGeneralasa();
 
+            
+
             while (true)
             {
-                
-
-
 
                 Console.Clear();
                 fv_sablonKiiratas(aktualisSablon);
 
-                
-                Console.SetCursorPosition(0, 19);
+                if (aktualisSablon == "map" && sorSzelesseg > 9)
+                {
+                    Console.SetCursorPosition(0, 19 + sorSzelesseg - 9);
+                }
+                else
+                {
+                    Console.SetCursorPosition(0, 19);
+                }
                 Console.Write("Lövés oszlopa: ");
                 string lovesOszlop = Console.ReadLine();
-                if (lovesOszlop.ToLower() == "exit")
-                {
-                    break;
-                }
-                else if (lovesOszlop.ToLower() == "map")
-                {
-                    aktualisSablon = "map";
-                    fv_sablonKiiratas("map");
-                    continue;
-
-                }
-                else if (lovesOszlop.ToLower() == "menu")
-                {
-                    aktualisSablon = "menu";
-                    fv_sablonKiiratas("menu");
-                    continue;
-                }
+                string lovesEllenorzesOszlop = fv_lovesBekeresEllenorzese(lovesOszlop);
+                if (lovesEllenorzesOszlop == "exit") break;
+                else if (lovesEllenorzesOszlop == "atvaltas") continue;
 
                 Console.Write("Lövés sora: ");
-                    int lovesSor = Convert.ToInt32(Console.ReadLine());
+                string lovesSor = Console.ReadLine();
+                string lovesEllenorzesSor = fv_lovesBekeresEllenorzese(lovesSor);
+                if (lovesEllenorzesSor == "exit") break;
+                else if (lovesEllenorzesSor == "atvaltas") continue;
+
+
 
                 utolsoLovesOszlop = int.Parse(lovesOszlop)-1;
-                utolsoLovesSor = lovesSor-1;
-                if (terkep[utolsoLovesOszlop, utolsoLovesSor] == 1)
+                utolsoLovesSor = int.Parse(lovesSor) - 1;
+                if (terkep[utolsoLovesOszlop, utolsoLovesSor] == 1) //jo loves
                 {
                     terkep[utolsoLovesOszlop, utolsoLovesSor] = 2;
-                    //TODO helyes kiirasa
+                    
                     kilottAknak++;
                     lovesSzam++;
+                    elozoLovesEredmenye = "Az eltalált mező egy akna volt!";
                 }
-                else if (terkep[utolsoLovesOszlop, utolsoLovesSor] == 0)
+                else if (terkep[utolsoLovesOszlop, utolsoLovesSor] == 0) // rossz loves
                 {
                     terkep[utolsoLovesOszlop, utolsoLovesSor] = 3;
-                    //TODO helytelen kiirasa
+
                     lovesSzam++;
+                    elozoLovesEredmenye = "Az eltalált mező nem egy akna volt!";
+
                 }
-                fv_iranyellenorzes();
+                else if(terkep[utolsoLovesOszlop, utolsoLovesSor] == 2) // mar eltalalt akna
+                {
+                    lovesSzam++;
+                    elozoLovesEredmenye = "Ezt az aknát már eltaláltad!";
+                }
+                    fv_iranyellenorzes();
 
             }
 
@@ -128,7 +133,8 @@
             Console.WriteLine("└───────────────────────────┘");
 
 
-            
+            Console.SetCursorPosition(0, 3);
+            Console.WriteLine(elozoLovesEredmenye);
 
 
 
@@ -175,17 +181,17 @@
                 //iranyokbox
 
                 Console.SetCursorPosition(30, 4);
-                Console.WriteLine('┌' + new string('─', 23) + '┐');
+                Console.WriteLine('┌' + new string('─', 33) + '┐');
 
                 for (int i = 0; i < 10; i++)
                 {
                     Console.SetCursorPosition(30, i + 5);
                     Console.WriteLine('│');
-                    Console.SetCursorPosition(54, i + 5);
+                    Console.SetCursorPosition(64, i + 5);
                     Console.WriteLine('│');
                 }
                 Console.SetCursorPosition(30, 15);
-                Console.WriteLine('└' + new string('─', 23) + '┘');
+                Console.WriteLine('└' + new string('─', 33) + '┘');
 
                 if (talaltIranyok.Count > 0)
                 {
@@ -197,8 +203,8 @@
                 }
                 else
                 {
-                    Console.SetCursorPosition(33, 6);
-                    Console.WriteLine("Nincs a közelben akna");
+                    Console.SetCursorPosition(32, 6);
+                    Console.WriteLine("A vizsgált mezőkön nincs akna.");
                 }
 
 
@@ -280,6 +286,7 @@
             }
 
         }
+
         static void fv_iranyellenorzes()//a feladat
         {
             
@@ -323,6 +330,29 @@
             {
                 if (terkep[utolsoLovesOszlop + 1, utolsoLovesSor - 1] == 1) 
                     talaltIranyok.Add("Akna észak-keletre");
+            }
+        }
+
+        static string fv_lovesBekeresEllenorzese(string bekeres)
+        {
+            switch (bekeres.ToLower())
+            {
+                case "exit":
+                    {
+                        return "exit";
+                    }
+                case "map":
+                    {
+                        aktualisSablon = "map";
+                        return "atvaltas";
+                    }
+                case "menu":
+                    {
+                        aktualisSablon = "menu";
+                        return "atvaltas";
+                    }
+                default:
+                    return "";
             }
         }
 
